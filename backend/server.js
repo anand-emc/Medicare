@@ -6,6 +6,8 @@ import { clerkMiddleware } from "@clerk/express";
 import { connectDB } from "./config/db.js";
 import dns from "dns";
 import doctorRouter from "./routes/doctorRouter.js";
+import serviceRouter from "./routes/serviceRouter.js";
+import appointmentRouter from "./routes/appointmentRouter.js";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
@@ -23,6 +25,8 @@ connectDB();
 
 //ROUTES
 app.use("/api/doctors",doctorRouter);
+app.use("/api/service",serviceRouter);
+app.use("/api/appointments",appointmentRouter);
 
 app.get('/',(req,res) =>{
     res.send("API working");
