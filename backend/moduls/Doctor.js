@@ -1,5 +1,4 @@
-import mongoose, { Types } from "mongoose";
-import { isLowercase, trim } from "validator";
+import mongoose from "mongoose";
 
 const doctorSchema = new mongoose.Schema({
   email: {

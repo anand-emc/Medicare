@@ -62,17 +62,22 @@ function normalizeDocForClient(raw = {}) {
 }
 
 //to create a Doctor
+
 export async function createDoctor(req, res) {
   try {
     const body = req.body || {};
-    if (body.email || !body.possword || !body.name) {
+
+    console.log("DOCTOR BODY:", body);
+
+    if (!body.name || !body.email || !body.password) {
       return res.status(400).json({
         success: false,
         message: "Name, email and password are required.",
       });
     }
 
-    const emailLC = (body.email || "").toLowerCase();
+    const emailLC = body.email.toLowerCase();
+
     if (await Doctor.findOne({ email: emailLC })) {
       return res.status(409).json({
         success: false,
@@ -82,6 +87,7 @@ export async function createDoctor(req, res) {
 
     let imageUrl = body.imageUrl || null;
     let imagePublicId = body.imagePublicId || null;
+
     if (req.file?.path) {
       const uploaded = await uploadToCloudinary(req.file.path, "doctors");
       imageUrl = uploaded?.secure_url || uploaded?.url || imageUrl;
@@ -90,7 +96,7 @@ export async function createDoctor(req, res) {
     }
 
     const schedule = parseScheduleInput(body.schedule);
-    // createDoctor
+
     const doc = new Doctor({
       email: emailLC,
       password: body.password,
@@ -111,18 +117,21 @@ export async function createDoctor(req, res) {
     });
 
     await doc.save();
+
     const secret = process.env.JWT_SECRET;
+
     if (!secret) {
-      console.warn("JWT secret is not define");
+      console.warn("JWT secret is not defined");
       return res.status(500).json({
         success: false,
         message: "Server Misconfigured",
       });
     }
+
     const token = jwt.sign(
       { id: doc._id.toString(), email: doc.email, role: "doctor" },
       secret,
-      { expiresIn: "7d" },
+      { expiresIn: "7d" }
     );
 
     const out = normalizeDocForClient(doc.toObject());
@@ -130,17 +139,18 @@ export async function createDoctor(req, res) {
 
     return res.status(201).json({
       success: true,
-      date: out,
+      data: out,
       token,
     });
   } catch (error) {
-    console.error("CreateDoctor error:");
+    console.error("CreateDoctor error:", error);
     return res.status(500).json({
       success: false,
       message: "Server error",
     });
   }
 }
+
 
 //get Doctors
 export const getDoctors = async (req, res) => {
@@ -407,34 +417,53 @@ export async function toggleAvailability(req, res) {
   }
 }
 
-//to login the doctor
+
+// to login the doctor
 export async function doctorLogin(req, res) {
   try {
     const { email, password } = req.body || {};
-    if (!email || !password)
+
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
-        mess: "Email or Password is req",
+        message: "Email and password are required",
       });
+    }
 
-    const doc = await Doctor.findOne({ email: toLowerCase() }).select(
-      "+password",
-    );
-    if (!doc)
+    // Convert email to lowercase
+    const emailLC = email.trim().toLowerCase();
+
+    // Find doctor using email
+    const doc = await Doctor.findOne({ email: emailLC }).select("+password");
+
+    if (!doc) {
       return res.status(401).json({
         success: false,
-        message: "Invalid Creds",
+        message: "Invalid credentials",
       });
+    }
 
-    if (doc.password !== password)
-      return res.status(401).json({ success: false, message: "Invalid Creds" });
+    // Compare password
+    if (doc.password !== password) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
 
+    // Check JWT secret
     const secret = process.env.JWT_SECRET;
-    if (!secret)
-      return res
-        .status(500)
-        .json({ success: false, message: "Server Micconfigured" });
 
+    if (!secret) {
+      console.error("JWT_SECRET is missing in backend .env");
+
+      return res.status(500).json({
+        success: false,
+        message: "Server misconfigured",
+      });
+    }
+
+    // Generate token
     const token = jwt.sign(
       {
         id: doc._id.toString(),
@@ -442,14 +471,28 @@ export async function doctorLogin(req, res) {
         role: "doctor",
       },
       secret,
-      { expiresIn: "7d" },
+      { expiresIn: "7d" }
     );
+
+    // Remove password from response
     const out = doc.toObject();
     delete out.password;
-    return res.json({success:true,token,data:out});
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      data: out,
+    });
+
   } catch (err) {
-    console.error("Login error:", err);
-    return res.status(500).json({ success: false, message: "Server error" });
+    console.error("Doctor Login Error:", err);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
 }
+
 

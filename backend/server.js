@@ -5,6 +5,7 @@ import "dotenv/config";
 import { clerkMiddleware } from "@clerk/express";
 import { connectDB } from "./config/db.js";
 import dns from "dns";
+import doctorRouter from "./routes/doctorRouter.js";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
@@ -21,6 +22,8 @@ app.use(express.urlencoded({ limit: "20mb", extended: true }));
 connectDB();
 
 //ROUTES
+app.use("/api/doctors",doctorRouter);
+
 app.get('/',(req,res) =>{
     res.send("API working");
 })
