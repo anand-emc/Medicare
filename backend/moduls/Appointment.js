@@ -1,4 +1,4 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose from "mongoose";
 
 const appointmentSchema = new mongoose.Schema({
   owner: { type: String, required: true, index: true },
@@ -61,5 +61,7 @@ const appointmentSchema = new mongoose.Schema({
     timestamps:true
 });
 
-const Appointment = mongoose.models.Appointment || Mongoose.model("Appointment",appointmentSchema);
+const Appointment =
+  mongoose.models.Appointment ||
+  mongoose.model("Appointment", appointmentSchema);
 export default Appointment;
