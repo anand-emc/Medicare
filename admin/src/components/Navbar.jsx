@@ -25,7 +25,7 @@ const Navbar = () => {
   //clerk
   const clerk = useClerk?.();
   const { getToken, isLoaded: authLoaded } = useAuth();
-  const { isSignIn, user, isLoaded: userLoaded } = useUser();
+  const { isSignedIn, user, isLoaded: userLoaded } = useUser();
 
   const moveIndicator = useCallback(() => {
     const container = navInnerRef.current;
@@ -95,7 +95,7 @@ const Navbar = () => {
     let mounted = true;
     const storeToken = async () => {
       if (!authLoaded || !userLoaded) return;
-      if (!isSignIn) {
+      if (!isSignedIn) {
         try {
           localStorage.removeItem("clerk_token");
         } catch (e) {
@@ -123,7 +123,7 @@ const Navbar = () => {
     return () => {
       mounted = false;
     };
-  }, [isSignIn, authLoaded, userLoaded, getToken]);
+  }, [isSignedIn, authLoaded, userLoaded, getToken]);
 
   // to open clerk login box
   const handleOpenSignIn = () => {
@@ -223,24 +223,23 @@ const Navbar = () => {
           </div>
 
           <div className={s.rightContainer}>
-            {isSignIn ? (
-              <button
-                onClick={handleSignOut}
-                className={s.signOutButton + " " + s.cursorPointer}
-              >
-                Sign Out
-              </button>
-            ) : (
-              <div className="hidden lg:flex items-center gap-12">
-                <button
-                  onClick={handleOpenSignIn}
-                  className={s.loginButton + " " + s.cursorPointer}
-                >
-                  Login
-                </button>
-              </div>
-            )}
-
+          {isSignedIn ? (
+  <button
+    onClick={handleSignOut}
+    className={s.signOutButton + " " + s.cursorPointer}
+  >
+    Sign Out
+  </button>
+) : (
+  <div className="hidden lg:flex items-center gap-12">
+    <button
+      onClick={handleOpenSignIn}
+      className={s.loginButton + " " + s.cursorPointer}
+    >
+      Login
+    </button>
+  </div>
+)}
             <button className={s.mobileMenuButton} onClick={() =>setOpen((v) => !v)}>
               {open ? <X size={18}/>  : <MenuIcon size={18}/>}
             </button>
@@ -296,7 +295,7 @@ const Navbar = () => {
                 onClick={() => setOpen(false)}
               />
               <div className={s.mobileAuthContainer}>
-                {isSignIn ? (
+                {isSignedIn ? (
                   <button onclick={()=>{
                     handleSignOut();
                     setOpen(false);
