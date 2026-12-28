@@ -3,6 +3,7 @@ import Hero from "./pages/Hero";
 import { useUser } from "@clerk/react";
 import { Link } from "react-router-dom";
 import Home from "./pages/Home";
+import Add from "./pages/Add";
 
 function RequiredAuth({ children }) {
   const { isLoaded, isSignedIn } = useUser();
@@ -43,6 +44,14 @@ const App = () => {
         element={
           <RequiredAuth>
             <Home />
+          </RequiredAuth>
+        }
+      />
+      <Route
+        path="/add"
+        element={
+          <RequiredAuth>
+            <Add />
           </RequiredAuth>
         }
       />
