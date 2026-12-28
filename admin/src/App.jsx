@@ -4,6 +4,8 @@ import { useUser } from "@clerk/react";
 import { Link } from "react-router-dom";
 import Home from "./pages/Home";
 import Add from "./pages/Add";
+import List from "./pages/List";
+import { Appointments } from "./pages/Appointments";
 
 function RequiredAuth({ children }) {
   const { isLoaded, isSignedIn } = useUser();
@@ -55,6 +57,12 @@ const App = () => {
           </RequiredAuth>
         }
       />
+      <Route path="/list" element={<RequiredAuth>
+        <List/>
+      </RequiredAuth>}/>
+      <Route path="/appointments" element={<RequiredAuth>
+        <Appointments/>
+      </RequiredAuth>}/>
     </Routes>
   );
 };
