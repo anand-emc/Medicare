@@ -4,6 +4,7 @@ import {
   statusClasses,
   keyframesStyles,
 } from "../assets/dummyStyles";
+import { Calendar, Search } from "lucide-react";
 
 const API_BASE = "http://localhost:4000";
 
@@ -218,26 +219,192 @@ const AppointmentsPage = () => {
           }));
           setAppointments(items);
         }
-      } catch (e) { //ignore any error
-    }
+      } catch (e) {
+        //ignore any error
+      }
     }
   }
 
-  return ( 
+  return (
     <div className={pageStyles.container}>
-        <style>{keyframesStyles}</style>
-        <div className={pageStyles.maxWidthContainer}>
-            <header className={pageStyles.headerContainer}>
-                <div className={pageStyles.headerTitleSection}>
-                    <h1 className={pageStyles.headerTitle}>Appointments</h1>
-                    <p className={pageStyles.headerSubtitle}>
-                        Manage andd search upcoming patients appointments
-                    </p>
+      <style>{keyframesStyles}</style>
+      <div className={pageStyles.maxWidthContainer}>
+        <header className={pageStyles.headerContainer}>
+          <div className={pageStyles.headerTitleSection}>
+            <h1 className={pageStyles.headerTitle}>Appointments</h1>
+            <p className={pageStyles.headerSubtitle}>
+              Manage andd search upcoming patients appointments
+            </p>
+          </div>
+          <div className={pageStyles.headerContainer}>
+            <div
+              className="flex flex-col md:flex-col sm:flex-row items-center gap-3
+                  w-full sm:w-auto"
+            >
+              <div className={pageStyles.searchContainer}>
+                <Search size={16} className={pageStyles.searchIcon} />
+                <input
+                  className={pageStyles.searchInput}
+                  placeholder="Search doctor, patient, speciality or mobile"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <div className={pageStyles.filterContainer}>
+                <div className={pageStyles.dateFilter}>
+                  <Calendar size={14} className={pageStyles.dateFilterIcon} />
+                  <input
+                    type="date"
+                    className={pageStyles.dateInput}
+                    value={filterDate}
+                    onChange={(e) => setFilterDate(e.target.value)}
+                  />
                 </div>
-            </header>
-        </div>
+                <select
+                  className={pageStyles.selectFilter}
+                  value={filterSpeciality}
+                  onChange={(e) => setFilterSpeciality(e.target.value)}
+                >
+                  {specialities.map((s) => (
+                    <option value={s} key={s}>
+                      {s === "all" ? "All Specialties" : s}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    setFilterDate("");
+                    setFilterSpeciality("all");
+                    setShowAll(false);
+                    setError(null);
+                  }}
+                  className={pageStyles.clearButton}
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+        {loading ? (
+          <div className={pageStyles.loadingErrorContainer}>Loading...</div>
+        ) : error ? (
+          <div className={pageStyles.errorContainer}>{error}</div>
+        ) : sortedFiltered.length === 0 ? (
+          <div className={pageStyles.noResultsContainer}>
+            No appointment found.
+          </div>
+        ) : (
+          <main className={pageStyles.gridContainer}>
+            {displayed.map((a, idx) => {
+              const statusLower = (a.status || "").toLowerCase();
+              const isCancelled =
+                statusLower === "canceled" || statusLower === "cancelled";
+              const isCompleted = statusLower === "completed";
+              const isDisabled = isCancelled || isCompleted;
+
+              return (
+                <div
+                  key={a.id}
+                  style={{
+                    animation: `fadeUp 420ms cubic-bezier(.2,.9,.2,1) forwards`,
+                    animationDelay: `${idx * 70}ms`,
+                    opacity: 0,
+                  }}
+                  className={pageStyles.card}
+                >
+                  <div className={pageStyles.cardHeader}>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className={pageStyles.cardTitle}>
+                          {a.patientName}
+                        </h3>
+
+                        <div className={pageStyles.patientInfo}>
+                          <span>{a.age ? `${a.age} yrs` : ""}</span>
+                          <span> {a.age ? ":" : ""} </span>
+                          <span>{a.gender}</span>
+                          <span className="hidden md:inline"> : </span>
+                          <span className="max-w-30">{a.mobile}</span>
+                        </div>
+                      </div>
+
+                      <div className={pageStyles.doctorInfo}>
+                        {a.doctorName} :{" "}
+                        <span className={pageStyles.doctorSpeciality}>
+                          {a.speciality}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <div className={pageStyles.feeLabel}>Fees</div>
+                      <div className={pageStyles.feeAmount}>
+                        <BadgeIndianRupee size={16} />
+                        <span>{a.fee}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className={pageStyles.slotContainer}>
+                      <Calendar size={14} className={pageStyles.slotIcon} />
+                      <span>
+                        {formatDateISO(a.slot.date)} — {a.slot.time}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`${pageStyles.statusBadge} ${statusClasses(a.status)}`}
+                    >
+                      {a.status ? a.status.toUpperCase() : "PENDING"}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {isAdmin && (
+                        <button
+                          onClick={() => adminCancelAppointment(a.id)}
+                          title={
+                            isDisabled
+                              ? isCompleted
+                                ? "Cannot cancel a completed appointment"
+                                : "Already cancelled"
+                              : "Admin Cancel (mark as cancelled)"
+                          }
+                          disabled={isDisabled}
+                          aria-disabled={isDisabled}
+                          className={pageStyles.cancelButton(
+                            isDisabled,
+                            isCompleted,
+                          )}
+                        >
+                          {isDisabled
+                            ? isCompleted
+                              ? "Completed"
+                              : "Admin Cancelled"
+                            : "Admin Cancel"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </main>
+        )}
+
+        {sortedFiltered.length > 0 && (
+          <div className="flex justify-center mt-4">
+            <button onClick={()=> setShowAll((s) => !s)}
+              className={pageStyles.showMoreButton}>
+                {showAll ? "Show less" : `Show more(${sortedFiltered.length - 8})`}
+              </button>
+          </div>
+        )}
+      </div>
     </div>
-   )
+  );
 };
 
 export default AppointmentsPage;
