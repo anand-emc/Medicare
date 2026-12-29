@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { serviceDashboardStyles as s } from "../assets/dummyStyles";
+import {  serviceDashboardStyles as s } from "../assets/dummyStyles";
 import {
   BadgeIndianRupee,
   Calendar,
@@ -357,30 +357,18 @@ const ServiceDashboard = ({ services: servicesProp = null }) => {
                   <div key={d.id} className={s.table.row}>
                     <div className={s.table.tabletView}>
                       <div className="flex items-center gap-3">
-                        <div
-                          className={s.table.tabletImage}
-                        >
+                        <div className={s.table.tabletImage}>
                           <img
                             src={d.image}
                             alt={d.name}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div
-                          className={
-                            s.table.tabletTextContainer
-                          }
-                        >
-                          <div
-                            className={
-                              s.table.tabletServiceName
-                            }
-                          >
+                        <div className={s.table.tabletTextContainer}>
+                          <div className={s.table.tabletServiceName}>
                             {s.name}
                           </div>
-                          <div
-                            className={s.table.tabletPrice}
-                          >
+                          <div className={s.table.tabletPrice}>
                             {formatCurrency(s.price)}
                           </div>
                         </div>
@@ -389,28 +377,131 @@ const ServiceDashboard = ({ services: servicesProp = null }) => {
                       <div className={s.table.tabletCell}>
                         {s.totalAppointments}
                       </div>
-                      <div
-                        className={`${s.table.tabletCell} text-emerald-700`}
-                      >
+                      <div className={`${s.table.tabletCell} text-emerald-700`}>
                         {s.completed}
                       </div>
-                      <div
-                        className={`${s.table.tabletCell} text-red-500`}
-                      >
+                      <div className={`${s.table.tabletCell} text-red-500`}>
                         {s.canceled}
                       </div>
-                      <div
-                        className={`${s.table.tabletCell} text-right`}
-                      >
+                      <div className={`${s.table.tabletCell} text-right`}>
                         {formatCurrency(earning)}
                       </div>
                     </div>
                     <div className={s.table.desktopView}>
-                        <div className="col-span-5 flex items-center gap-4">
-                            <div className={s.table.desktopImage}>
-                                <img src={d.image} alt={d.name} className="w-full h-full object-cover"/>
-                            </div>
+                      <div className="col-span-5 flex items-center gap-4">
+                        <div className={s.table.desktopImage}>
+                          <img
+                            src={d.image}
+                            alt={d.name}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
+                        <h3 className={s.table.desktopServiceName}>{d.name}</h3>
+                      </div>
+                      <div className={s.table.desktopCell(2)}>
+                        {formatCurrency(d.price)}
+                      </div>
+
+                      <div className={s.table.desktopCenterCell(1)}>
+                        {d.totalAppointments}
+                      </div>
+
+                      <div className={s.table.desktopCenterCell(1)}>
+                        {d.completed}
+                      </div>
+
+                      <div className={s.table.desktopCenterCell(1)}>
+                        {d.canceled}
+                      </div>
+
+                      <div
+                        className={`${s.table.desktopCenterCell(2)} text-right`}
+                      >
+                        {formatCurrency(earning)}
+                      </div>
+                    </div>
+
+                    <div className={s.table.mobileView}>
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={s.table.mobileImage}
+                        >
+                          <img
+                            src={s.image}
+                            alt={s.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+
+                        <div className="flex-1 min-w-0">
+                          <div
+                            className={
+                              s.table.mobileServiceHeader
+                            }
+                          >
+                            <h3
+                              className={
+                                s.table.mobileServiceName
+                              }
+                            >
+                              {s.name}
+                            </h3>
+                            <div className="text-sm font-medium">
+                              {formatCurrency(s.price)}
+                            </div>
+                          </div>
+
+                          <div
+                            className={
+                              s.table.mobileStatsContainer
+                            }
+                          >
+                            <div
+                              className={s.table.mobileStatItem(
+                                "emerald",
+                              )}
+                            >
+                              <Calendar size={14} />
+                              <span className="leading-none">
+                                {s.totalAppointments} Appointments
+                              </span>
+                            </div>
+
+                            <div
+                              className={s.table.mobileStatItem(
+                                "emerald",
+                              )}
+                            >
+                              <CheckCircle size={14} />
+                              <span className="leading-none text-emerald-700">
+                                {s.completed} Completed
+                              </span>
+                            </div>
+
+                            <div
+                              className={s.table.mobileStatItem(
+                                "red",
+                              )}
+                            >
+                              <XCircle size={14} />
+                              <span className="leading-none text-red-500">
+                                {s.canceled} Canceled
+                              </span>
+                            </div>
+
+                            <div
+                              className={s.table.mobileStatItem(
+                                "emerald",
+                              )}
+                            >
+                              <BadgeIndianRupee size={14} />
+                              <span className="leading-none">
+                                Total Earning : {formatCurrency(earning)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
@@ -418,6 +509,13 @@ const ServiceDashboard = ({ services: servicesProp = null }) => {
             )}
           </div>
         </div>
+        {filteredServices.length > INITIAL_COUNT && (
+          <div className={s.showMore.container}>
+            <button onClick={()=>setShowAll((d) => !d)} className={s.showMore.button}>
+              {showAll ? "Show less" : `Show More(${filteredServices.length - INITIAL_COUNT})`}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
